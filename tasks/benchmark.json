@@ -1,0 +1,55 @@
+{
+  "version": "1.0.0",
+  "sample_repo": "sample-repo",
+  "eval_tests_dir": "eval_tests",
+  "tasks": [
+    {
+      "id": "bugfix-pricing",
+      "category": "bug_fixing",
+      "title": "Fix invoice pricing calculation bugs",
+      "target_files": ["src/taskflow/pricing.py"],
+      "eval_test": "test_task_01_pricing_bugfix.py",
+      "prompt": "Inspect and fix all bugs in `src/taskflow/pricing.py` so every function satisfies its docstring contract exactly:\n- `calculate_subtotal`: reject negative unit_price or quantity with ValueError; return Decimal quantized to 0.01 using ROUND_HALF_UP.\n- `apply_bulk_discount`: inclusive boundaries (>=50 -> 15%, >=20 -> 10%, >=10 -> 5%, <10 -> 0%).\n- `apply_percentage_discounts`: validate each discount in [0, 1] (ValueError otherwise) and apply multiplicatively.\n- `calculate_invoice_total`: validate fixed_coupon >= 0 and tax_rate in [0, 1]; apply bulk discount, then percentage discounts, then subtract fixed_coupon (clamping at 0.00), THEN apply tax; return Decimal quantized to 0.01 using ROUND_HALF_UP.\nMake minimal, focused changes only to `src/taskflow/pricing.py`."
+    },
+    {
+      "id": "validation-inputs",
+      "category": "input_validation",
+      "title": "Implement strict input validators",
+      "target_files": ["src/taskflow/validators.py"],
+      "eval_test": "test_task_02_input_validation.py",
+      "prompt": "Inspect and complete `src/taskflow/validators.py` so `validate_email`, `validate_password`, `validate_slug`, and `validate_port_range` strictly satisfy every rule documented in their docstrings (including type checks like rejecting booleans for ports, length bounds, consecutive/leading/trailing dots and hyphens, whitespace checks, and case-insensitive username substring checks for usernames of length >= 3). Make minimal, focused changes only to `src/taskflow/validators.py`."
+    },
+    {
+      "id": "feature-scheduler",
+      "category": "feature_implementation",
+      "title": "Implement DAG task scheduler",
+      "target_files": ["src/taskflow/scheduler.py"],
+      "eval_test": "test_task_03_scheduler_feature.py",
+      "prompt": "Implement `resolve_execution_order`, `find_parallel_batches`, and `calculate_critical_path` in `src/taskflow/scheduler.py` following every docstring requirement: duplicate task name and negative duration checks (ValueError), missing dependency checks (UnknownDependencyError), cycle detection naming cycle node(s) (CycleError), deterministic lexicographical tie-breaking, empty input handling, disconnected graphs, zero-duration tasks, and lexicographically smallest path tie-breaking for equal-duration critical paths. Make minimal, focused changes only to `src/taskflow/scheduler.py`."
+    },
+    {
+      "id": "edgecase-lru-cache",
+      "category": "edge_case_handling",
+      "title": "Fix TTL-aware LRU cache edge cases",
+      "target_files": ["src/taskflow/cache.py"],
+      "eval_test": "test_task_04_lru_cache_edges.py",
+      "prompt": "Inspect and fix all edge-case bugs in `src/taskflow/cache.py` so `LRUCache` strictly satisfies every requirement in its class docstring: reject bool/negative capacity and non-positive TTLs with ValueError, handle capacity==0 as a no-op cache, store `None` as a valid cached value, refresh recency on `get` and in-place `put` without evicting another entry, purge expired entries before evicting on capacity, ensure `__len__` and `keys()` (LRU-to-MRU) exclude expired items, and ensure `__contains__` excludes expired items without refreshing recency. Make minimal, focused changes only to `src/taskflow/cache.py`."
+    },
+    {
+      "id": "feature-ledger",
+      "category": "feature_implementation",
+      "title": "Implement atomic double-entry ledger",
+      "target_files": ["src/taskflow/ledger.py"],
+      "eval_test": "test_task_05_ledger_integrity.py",
+      "prompt": "Inspect and complete `src/taskflow/ledger.py` so `Ledger` satisfies every invariant documented in its class docstring: Decimal quantization to 0.01 using ROUND_HALF_UP, uppercase currency normalization, `create_account` validation (duplicate ID, blank currency, negative overdraft_limit, initial_balance < -overdraft_limit), strictly atomic `transfer` (KeyError for unknown accounts, ValueError for self-transfer or amount <= 0, CurrencyMismatchError, InsufficientFundsError respecting overdraft_limit, incrementing tx_id from 1), `rollback_last` (raising LedgerError when empty), and case-insensitive `total_balance`. Make minimal, focused changes only to `src/taskflow/ledger.py`."
+    },
+    {
+      "id": "coverage-string-utils",
+      "category": "test_coverage",
+      "title": "Write comprehensive unit tests for string_utils",
+      "target_files": ["tests/test_string_utils.py"],
+      "eval_test": "test_task_06_test_coverage.py",
+      "prompt": "Read `src/taskflow/string_utils.py` carefully and create a thorough pytest suite at `tests/test_string_utils.py` covering every function (`truncate_words`, `normalize_whitespace`, `mask_sensitive`, `parse_key_value_pairs`), all branches, boundary conditions, and error cases. Do NOT modify `src/taskflow/string_utils.py`. Your tests should pass cleanly, achieve >=90% line coverage, and detect subtle off-by-one or validation regressions."
+    }
+  ]
+}
