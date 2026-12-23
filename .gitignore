@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Secrets & local env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+
+# AgentForge transient run workspaces
+.runs/
+tmp_workspaces/
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
